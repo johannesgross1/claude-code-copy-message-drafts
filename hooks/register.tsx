@@ -2,17 +2,19 @@ import type { EngineInterface, Register } from 'claude-code'
 
 // Ein Entwurf ist ein Codeblock mit dem Wort „nachricht“:
 //   ```nachricht
-//   An: Tom
+//   An: Tom <tom@beispiel.de>
 //   Betreff: Update
 //
 //   Text der Nachricht
 //   ```
 const BLOCK = /^(`{3,}|~{3,})nachricht[^\n]*\n([\s\S]*?)\n?^\1[`~]*[ \t]*$/gim
 const KOPF = /^(An|CC|BCC|Betreff|Kanal|Konto):[ \t]*(.*)$/i
+const MAIL = /[^\s<>()[\],;:"]+@[^\s<>()[\],;:"]+\.[a-z]{2,}/gi
 
 export const REGEL = `# Nachrichtenentwürfe
 Every message you draft for the user to send themselves (mail, WhatsApp, LinkedIn, Slack, chat reply, text to copy) goes into the reply as a top-level fenced block whose info string is exactly \`nachricht\`. The terminal draws it as a card with a copy button.
 - Optional header lines come first, one each: \`An:\`, \`CC:\`, \`Betreff:\`, \`Kanal:\`. Then one blank line, then the text. The button copies the text only, and \`Betreff\` has its own button.
+- For a mail, write each recipient whose address you know from this conversation or a source you read as \`An: Name <address>\` (same for \`CC:\`, \`BCC:\`, several separated by commas). The addresses get their own button. Never guess an address: if you do not know it, write the name only.
 - The text is exactly what gets pasted: plain text, links as bare URLs, no Markdown links or headings, no notes to the user.
 - One block per message. Notes and open points go outside the block. Never put the block in a list or a quote, and never write the draft to a file or open it in an editor instead.`
 
@@ -29,6 +31,13 @@ export const lies = (quelle: string): Entwurf => {
   }
   return { kopf, text: zeilen.slice(i).join('\n').trim() }
 }
+
+// Adressen je Kopfzeile, ohne Namen, durch Komma getrennt: so nimmt sie jedes Empfängerfeld an
+export const adressen = (kopf: [string, string][]): [string, string][] =>
+  ['An', 'CC', 'BCC'].flatMap(feld => {
+    const alle = kopf.filter(([k]) => k.toLowerCase() === feld.toLowerCase()).flatMap(([, w]) => w.match(MAIL) ?? [])
+    return alle.length ? [[feld === 'An' ? 'E-Mail' : feld, [...new Set(alle)].join(', ')] as [string, string]] : []
+  })
 
 // Stabiler Schlüssel je Entwurf, damit jeder Knopf seine eigene Adresse hat
 const hash = (s: string): string => {
@@ -55,9 +64,12 @@ const karte = ($: EngineInterface, e: any, quelle: string, nr = 0) => {
       {kopf.length > 0 ? <Text> </Text> : null}
       <Text>{text}</Text>
       <Text> </Text>
-      <Box flexDirection="row" gap={2}>
+      <Box flexDirection="row" flexWrap="wrap" columnGap={2}>
         <Button key={`text-${id}`} label="Text kopieren" variant="primary" onPress={(p: any) => kopiere($, 'Text', text, p.surface)} />
         {betreff ? <Button key={`betreff-${id}`} label="Betreff kopieren" onPress={(p: any) => kopiere($, 'Betreff', betreff, p.surface)} /> : null}
+        {adressen(kopf).map(([feld, liste]) => (
+          <Button key={`${feld}-${id}`} label={`${feld} kopieren`} onPress={(p: any) => kopiere($, feld, liste, p.surface)} />
+        ))}
       </Box>
     </Box>
   )

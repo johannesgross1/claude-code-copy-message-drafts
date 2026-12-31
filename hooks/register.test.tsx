@@ -36,6 +36,22 @@ test('Mail mit Betreff: Text davor und danach bleibt, beide Knöpfe kopieren gen
   await ui.unmount()
 })
 
+test('Adressen: je Feld ein Knopf, ohne Namen und doppelte, keiner ohne Adresse', async ($: any, on: any) => {
+  engine(on)
+  const { liste, toasts } = kopien(on)
+  const text = `${F}nachricht\nAn: Tom Muster <tom@a.de>, "Eva" <eva.b+x@sub.b-c.com>, tom@a.de\nCC: [kim@d.org](mailto:kim@d.org)\nBetreff: Test\n\nHi, schreib an info@nicht.de\n${F}`
+  const ui = await mount($, 'AssistantMessage', { text, isFirstOfReply: true })
+  expect((await ui.findAll({ type: 'Button' })).length).toBe(4)
+  await druecke(ui, /E-Mail/)
+  await druecke(ui, /CC/)
+  expect(JSON.stringify(liste)).toBe(JSON.stringify(['tom@a.de, eva.b+x@sub.b-c.com', 'kim@d.org']))
+  expect(/E-Mail kopiert/.test(toasts[0]!)).toBe(true)
+  await ui.unmount()
+  const ohne = await mount($, 'AssistantMessage', { text: `${F}nachricht\nAn: Tom\nBetreff: Test\n\nHi, info@nicht.de\n${F}`, isFirstOfReply: true })
+  expect((await ohne.findAll({ type: 'Button' })).length).toBe(2)
+  await ohne.unmount()
+})
+
 test('zwei Entwürfe, auch gleiche, haben je eigene Knöpfe', async ($: any, on: any) => {
   engine(on)
   const { liste } = kopien(on)
