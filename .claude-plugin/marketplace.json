@@ -1,6 +1,6 @@
 {
   "name": "nachricht-kopieren",
-  "description": "Nachrichtenentwürfe im Terminal mit einem Klick kopieren.",
+  "description": "Claude Code mod: copy message drafts (email, WhatsApp, LinkedIn, Slack) from the terminal with one click.",
   "owner": { "name": "johannesgross1" },
   "plugins": [{ "name": "nachricht-kopieren", "source": "./" }]
 }

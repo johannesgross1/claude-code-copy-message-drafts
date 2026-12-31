@@ -1,5 +1,20 @@
 {
   "name": "nachricht-kopieren",
   "version": "0.2.0",
-  "description": "Zeigt Nachrichtenentwürfe im Terminal als Karte mit Knöpfen für Text, Betreff und E-Mail-Adresse."
+  "description": "Copy buttons for message drafts in the Claude Code terminal: email, WhatsApp, LinkedIn and Slack texts appear as a card, one click copies the text, subject or email address.",
+  "license": "MIT",
+  "homepage": "https://github.com/johannesgross1/claude-code-copy-message-drafts",
+  "repository": "https://github.com/johannesgross1/claude-code-copy-message-drafts",
+  "keywords": [
+    "claude-code",
+    "claude-code-mod",
+    "claude-code-plugin",
+    "copy-to-clipboard",
+    "copy-button",
+    "message-drafts",
+    "email-draft",
+    "terminal",
+    "mod",
+    "plugin"
+  ]
 }
