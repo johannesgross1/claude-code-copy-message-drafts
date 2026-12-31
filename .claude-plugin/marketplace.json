@@ -1,0 +1,6 @@
+{
+  "name": "nachricht-kopieren",
+  "description": "Nachrichtenentwürfe im Terminal mit einem Klick kopieren.",
+  "owner": { "name": "johannesgross1" },
+  "plugins": [{ "name": "nachricht-kopieren", "source": "./" }]
+}

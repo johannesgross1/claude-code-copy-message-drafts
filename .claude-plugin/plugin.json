@@ -1,0 +1,5 @@
+{
+  "name": "nachricht-kopieren",
+  "version": "0.1.0",
+  "description": "Zeigt Nachrichtenentwürfe im Terminal als Karte mit Knopf „Text kopieren“."
+}
